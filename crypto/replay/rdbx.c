@@ -214,6 +214,7 @@ srtp_err_status_t srtp_rdbx_set_roc(srtp_rdbx_t *rdbx, uint32_t roc)
 
     /* make sure that we're not moving backwards */
     if (roc < (rdbx->index >> 16)) {
+        srtp_err_report(srtp_err_level_error, "\tMoving backward\n");
         return srtp_err_status_replay_old;
     }
 
@@ -254,6 +255,7 @@ srtp_err_status_t srtp_rdbx_check(const srtp_rdbx_t *rdbx, int delta)
         return srtp_err_status_ok;
     } else if ((int)(bitvector_get_length(&rdbx->bitmask) - 1) + delta < 0) {
         /* if delta is lower than the bitmask, it's bad */
+        srtp_err_report(srtp_err_level_error, "\tDelta is lower than the bitmask\n");
         return srtp_err_status_replay_old;
     } else if (bitvector_get_bit(
                    &rdbx->bitmask,
@@ -373,6 +375,7 @@ srtp_err_status_t srtp_rdbx_set_roc_seq(srtp_rdbx_t *rdbx,
 
     /* make sure that we're not moving backwards */
     if (roc < (rdbx->index >> 16)) {
+        srtp_err_report(srtp_err_level_error, "\tMoving backward set_roc_seq\n");
         return srtp_err_status_replay_old;
     }
 

@@ -78,6 +78,7 @@ srtp_err_status_t srtp_rdb_check(const srtp_rdb_t *rdb, uint32_t p_index)
 
     /* if the index appears before the window, its bad */
     if (p_index < rdb->window_start) {
+        srtp_err_report(srtp_err_level_error, "\tIndex appeared before the window\n");
         return srtp_err_status_replay_old;
     }
 
