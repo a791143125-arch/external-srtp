@@ -5,7 +5,6 @@ srtp_protect
 srtp_unprotect
 srtp_create
 srtp_add_stream
-srtp_add_or_update_stream
 srtp_remove_stream
 srtp_update
 srtp_update_stream
