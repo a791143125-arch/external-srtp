@@ -20,8 +20,8 @@
 #
 ############################################################################
 
-cmake_minimum_required(VERSION 3.0)
-project(SRTP2 C)
+cmake_minimum_required(VERSION 3.13)
+project(SRTP2 LANGUAGES C VERSION "2.2.0")
 
 
 option(ENABLE_STATIC "Build static library (default is shared library)." NO)
@@ -148,7 +148,6 @@ configure_file(${CMAKE_CURRENT_SOURCE_DIR}/config.h.cmake ${CMAKE_CURRENT_BINARY
 
 
 include_directories(
-	include
 	crypto/include
 	${CMAKE_CURRENT_BINARY_DIR}
 )
@@ -238,33 +237,41 @@ endif()
 set_source_files_properties(${CMAKE_CURRENT_BINARY_DIR}/config.h PROPERTIES GENERATED ON)
 
 if(ENABLE_STATIC)
-	add_library(srtp STATIC ${SRTP_SOURCE_FILES})
-	target_link_libraries(srtp ${LIBS})
+	add_library(SRTP STATIC ${SRTP_SOURCE_FILES})
+	target_link_libraries(SRTP PRIVATE ${LIBS})
 else()
-	add_library(srtp SHARED ${SRTP_SOURCE_FILES})
-	set_target_properties(srtp PROPERTIES VERSION 2)
-	target_link_libraries(srtp ${LIBS})
+	add_library(SRTP SHARED ${SRTP_SOURCE_FILES})
+	set_target_properties(SRTP PROPERTIES VERSION 2)
+	target_link_libraries(SRTP PRIVATE ${LIBS})
 	if(MSVC)
 		if(CMAKE_BUILD_TYPE STREQUAL "Debug" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
-			install(FILES $<TARGET_PDB_FILE:srtp>
+			install(FILES $<TARGET_PDB_FILE:SRTP>
 				DESTINATION ${CMAKE_INSTALL_BINDIR}
 				PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
 			)
 		endif()
 	endif()
 endif()
-set_target_properties(srtp PROPERTIES  OUTPUT_NAME "srtp2")
-target_compile_options(srtp PRIVATE "-w")
+set_target_properties(SRTP PROPERTIES  OUTPUT_NAME "srtp2")
+target_compile_options(SRTP PRIVATE "-w")
+target_include_directories(SRTP PUBLIC
+	$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+	$<INSTALL_INTERFACE:include>
+)
 
-install(TARGETS srtp
+install(TARGETS SRTP EXPORT SRTPTarget
 	RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 	LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
 	ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
 	PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
 )
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/config.h
-	DESTINATION include/srtp2
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/config.h"
+	DESTINATION "include/srtp2"
 	PERMISSIONS OWNER_READ OWNER_WRITE GROUP_READ WORLD_READ
+)
+install(EXPORT SRTPTarget
+    FILE "SRTPTarget.cmake"
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/SRTP/cmake"
 )
 
 
@@ -273,51 +280,51 @@ if(ENABLE_TEST_PROGRAMS)
 		test/srtp_driver.c
 		test/getopt_s.c
 	)
-	target_link_libraries(srtp_driver srtp)
+	target_link_libraries(srtp_driver SRTP)
 
 	add_executable(replay_driver test/replay_driver.c)
-	target_link_libraries(replay_driver srtp)
+	target_link_libraries(replay_driver SRTP)
 
 	add_executable(roc_driver test/roc_driver.c)
-	target_link_libraries(roc_driver srtp)
+	target_link_libraries(roc_driver SRTP)
 
 	add_executable(rdbx_driver
 		test/rdbx_driver.c
 		test/getopt_s.c
 	)
-	target_link_libraries(rdbx_driver srtp)
+	target_link_libraries(rdbx_driver SRTP)
 
 	add_executable(rtpw
 		test/rtpw.c
 		test/rtp.c
 		test/getopt_s.c
 	)
-	target_link_libraries(rtpw srtp)
+	target_link_libraries(rtpw SRTP)
 
 	add_executable(dtls_srtp_driver
 		test/dtls_srtp_driver.c
 		test/getopt_s.c
 	)
-	target_link_libraries(dtls_srtp_driver srtp)
+	target_link_libraries(dtls_srtp_driver SRTP)
 
 	add_executable(aes_calc crypto/test/aes_calc.c)
-	target_link_libraries(aes_calc srtp)
+	target_link_libraries(aes_calc SRTP)
 
 	add_executable(cipher_driver crypto/test/cipher_driver.c)
-	target_link_libraries(cipher_driver srtp)
+	target_link_libraries(cipher_driver SRTP)
 
 	add_executable(datatypes_driver crypto/test/datatypes_driver.c)
-	target_link_libraries(datatypes_driver srtp)
+	target_link_libraries(datatypes_driver SRTP)
 
 	add_executable(kernel_driver crypto/test/kernel_driver.c)
-	target_link_libraries(kernel_driver srtp)
+	target_link_libraries(kernel_driver SRTP)
 
 	add_executable(rand_gen crypto/test/rand_gen.c)
-	target_link_libraries(rand_gen srtp)
+	target_link_libraries(rand_gen SRTP)
 
 	add_executable(sha1_driver crypto/test/sha1_driver.c)
-	target_link_libraries(sha1_driver srtp)
+	target_link_libraries(sha1_driver SRTP)
 
 	add_executable(stat_driver crypto/test/stat_driver.c)
-	target_link_libraries(stat_driver srtp)
+	target_link_libraries(stat_driver SRTP)
 endif()
