@@ -8,6 +8,12 @@ endif()
 
 project(libsrtp2 VERSION 2.4.2 LANGUAGES C)
 
+# For Cmake version < 3.12, CMAKE_PROJECT_VERSION is not supported, set it
+if(NOT CMAKE_PROJECT_VERSION)
+	set(CMAKE_PROJECT_VERSION ${PROJECT_VERSION})
+	message("Forcing CMAKE_PROJECT_VERSION to ${PROJECT_VERSION} as it was not previously defined")
+endif()
+
 set(PACKAGE_VERSION ${CMAKE_PROJECT_VERSION})
 set(PACKAGE_STRING "${CMAKE_PROJECT_NAME} ${CMAKE_PROJECT_VERSION}")
 
@@ -244,7 +250,7 @@ add_library(srtp2
   ${SOURCES_H}
 )
 
-set_target_properties(srtp2 PROPERTIES VERSION ${CMAKE_PROJECT_VERSION})
+set_property(TARGET srtp2 PROPERTY VERSION ${CMAKE_PROJECT_VERSION})
 
 target_include_directories(srtp2 PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/crypto/include>
