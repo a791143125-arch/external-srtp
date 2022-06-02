@@ -14,6 +14,7 @@ if(NOT CMAKE_PROJECT_VERSION)
 	message("Forcing CMAKE_PROJECT_VERSION to ${PROJECT_VERSION} as it was not previously defined")
 endif()
 
+
 set(PACKAGE_VERSION ${CMAKE_PROJECT_VERSION})
 set(PACKAGE_STRING "${CMAKE_PROJECT_NAME} ${CMAKE_PROJECT_VERSION}")
 
@@ -24,6 +25,7 @@ include(CheckIncludeFile)
 include(CheckFunctionExists)
 include(CheckTypeSize)
 include(CheckCSourceCompiles)
+include(GNUInstallDirs)
 
 test_big_endian(WORDS_BIGENDIAN)
 
@@ -272,9 +274,19 @@ if(WIN32)
   target_compile_definitions(srtp2 PUBLIC _CRT_SECURE_NO_WARNINGS)
 endif()
 
-install(TARGETS srtp2 DESTINATION lib
-  EXPORT libSRTPTargets
-)
+if(BUILD_SHARED_LIBS)
+	install(TARGETS srtp2 EXPORT libSRTPTargets
+		RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+		LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+		ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+		PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
+	)
+else()
+	install(TARGETS srtp2 EXPORT libSRTPTargets
+		ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+		PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
+		)
+endif()
 
 install(FILES include/srtp.h crypto/include/auth.h
   crypto/include/cipher.h
