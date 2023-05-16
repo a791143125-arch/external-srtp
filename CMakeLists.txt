@@ -348,10 +348,10 @@ if(TEST_APPS)
     add_test(roc_driver roc_driver -v)
   endif()
 
-  add_executable(srtp_driver test/srtp_driver.c
+  add_executable(srtp-driver test/srtp_driver.c
     test/util.c test/getopt_s.c)
-  target_link_libraries(srtp_driver srtp2)
-  add_test(srtp_driver srtp_driver -v)
+  target_link_libraries(srtp-driver srtp2)
+  add_test(srtp-driver srtp-driver -v)
 
   if(NOT (BUILD_SHARED_LIBS AND WIN32))
     add_executable(test_srtp test/test_srtp.c)
