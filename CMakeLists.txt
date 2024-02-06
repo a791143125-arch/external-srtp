@@ -276,6 +276,9 @@ if(WIN32)
   target_link_libraries(srtp2 ws2_32)
   target_compile_definitions(srtp2 PUBLIC _CRT_SECURE_NO_WARNINGS)
 endif()
+if(NOT BUILD_SHARED_LIBS)
+  set_target_properties(srtp2 PROPERTIES POSITION_INDEPENDENT_CODE ON)
+endif()
 
 if(BUILD_SHARED_LIBS)
 	install(TARGETS srtp2 EXPORT libSRTPTargets
